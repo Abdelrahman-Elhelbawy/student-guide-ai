@@ -2,19 +2,38 @@
 import os
 from pathlib import Path
 
+
+def _setting(name: str, default: str) -> str:
+    value = os.getenv(name)
+    if value is not None:
+        return value
+    try:
+        import streamlit as st
+        return str(st.secrets.get(name, default))
+    except (ImportError, FileNotFoundError, RuntimeError):
+        return default
+
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = Path(os.getenv("CHROMA_DB_PATH", str(DATA_DIR / "chroma_db")))
 COLLECTION_NAME = os.getenv("CHROMA_COLLECTION", "student_guide")
 
-# These defaults match the Hugging Face model repositories previously uploaded.
-EMBEDDING_MODEL_ID = os.getenv("EMBEDDING_MODEL_ID", "abdelrahman294/BGE-M3")
-GENERATION_MODEL_ID = os.getenv("GENERATION_MODEL_ID", "abdelrahman294/Qwen-3B")
-FALLBACK_MODEL_ID = os.getenv("FALLBACK_MODEL_ID", "abdelrahman294/Qwen1.5B")
+API_BASE_URL = _setting(
+    "API_BASE_URL", "https://crawlers-childlike-affecting.ngrok-free.dev"
+).rstrip("/")
+QWEN_15B_ENDPOINT = f"{API_BASE_URL}/qwen-1.5b/generate"
+QWEN_3B_ENDPOINT = f"{API_BASE_URL}/qwen-3b/generate"
+BGE_EMBEDDINGS_ENDPOINT = f"{API_BASE_URL}/bge-m3/embeddings"
+API_CONNECT_TIMEOUT = float(_setting("API_CONNECT_TIMEOUT", "10"))
+API_READ_TIMEOUT = float(_setting("API_READ_TIMEOUT", "120"))
+EMBEDDING_DIMENSION = int(_setting("EMBEDDING_DIMENSION", "1024"))
+GENERATION_MODEL = _setting("GENERATION_MODEL", "qwen-3b").strip().lower()
 
 TOP_K = 3
 MAX_DISTANCE = 0.5
-MAX_NEW_TOKENS = int(os.getenv("MAX_NEW_TOKENS", "320"))
+MAX_NEW_TOKENS = int(_setting("MAX_NEW_TOKENS", "320"))
+GENERATION_TEMPERATURE = float(_setting("GENERATION_TEMPERATURE", "0.2"))
 MAX_HISTORY_TURNS = 5
 
 APP_TITLE = "Student Guide AI Assistant"
