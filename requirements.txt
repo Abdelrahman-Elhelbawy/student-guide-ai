@@ -1,0 +1,7 @@
+streamlit>=1.36,<2
+chromadb==1.5.9
+numpy>=1.26,<3
+sentence-transformers>=3.3,<6
+transformers>=4.45,<5
+accelerate>=1.2
+safetensors>=0.4
